@@ -98,7 +98,15 @@ export default function DashboardPage() {
   }, [user, isDemoMode]);
 
   useEffect(() => {
-    void loadWorkspace();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return loadWorkspace();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadWorkspace]);
 
   const handleCreateWound = async (e: React.FormEvent) => {

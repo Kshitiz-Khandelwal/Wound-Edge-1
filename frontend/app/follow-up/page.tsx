@@ -97,7 +97,15 @@ export default function FollowUpPage() {
   }, [user, isDemoMode, selectedWoundId, radiusKm]);
 
   useEffect(() => {
-    void loadData();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return loadData();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadData]);
 
   if (!user) {

@@ -78,7 +78,15 @@ export default function LiveAnalysisPage() {
   }, [obsId, isDemoMode]);
 
   useEffect(() => {
-    void loadDetail();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return loadDetail();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadDetail]);
 
   useEffect(() => {

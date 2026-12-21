@@ -73,7 +73,15 @@ export default function ResultReviewPage() {
   }, [user, isDemoMode]);
 
   useEffect(() => {
-    void loadQueue();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return loadQueue();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadQueue]);
 
   const handleSelect = async (obs: ObservationDetail) => {

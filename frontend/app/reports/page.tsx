@@ -19,16 +19,27 @@ export default function ReportsPage() {
 
   useEffect(() => {
     if (!user) return;
-    if (isDemoMode) {
-      setRecords(DEMO_OBSERVATIONS);
-      return;
-    }
-    fetchObservations({
-      patient_id: user.patient_id ?? undefined,
-      limit: 20,
-    })
-      .then((res) => setRecords(res.items))
-      .catch(() => setRecords([]));
+    let cancelled = false;
+    void (async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      if (isDemoMode) {
+        setRecords(DEMO_OBSERVATIONS);
+        return;
+      }
+      try {
+        const res = await fetchObservations({
+          patient_id: user.patient_id ?? undefined,
+          limit: 20,
+        });
+        if (!cancelled) setRecords(res.items);
+      } catch {
+        if (!cancelled) setRecords([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [user, isDemoMode]);
 
   return (

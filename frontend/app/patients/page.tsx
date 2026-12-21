@@ -67,7 +67,15 @@ export default function PatientsPage() {
   }, [user, isDemoMode]);
 
   useEffect(() => {
-    void loadPatients();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return loadPatients();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadPatients]);
 
   const filtered = useMemo(() => {

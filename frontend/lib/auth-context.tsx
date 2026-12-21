@@ -78,7 +78,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshUser();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return refreshUser();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [refreshUser]);
 
   const signIn = async (email: string, password: string): Promise<AuthUser> => {

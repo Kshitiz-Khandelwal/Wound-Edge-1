@@ -66,17 +66,22 @@ function AssessmentContent() {
 
   useEffect(() => {
     if (!user) return;
-    if (isDemoMode) {
-      setWounds(DEMO_WOUNDS);
-      setSelectedWoundId(
-        searchParams.get("woundId") || DEMO_WOUNDS[0]?.id || ""
-      );
-      return;
-    }
-    if (!user.patient_id) return;
-    setLoadingWounds(true);
-    fetchPatientWounds(user.patient_id)
-      .then((res) => {
+    let cancelled = false;
+    void (async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      if (isDemoMode) {
+        setWounds(DEMO_WOUNDS);
+        setSelectedWoundId(
+          searchParams.get("woundId") || DEMO_WOUNDS[0]?.id || ""
+        );
+        return;
+      }
+      if (!user.patient_id) return;
+      setLoadingWounds(true);
+      try {
+        const res = await fetchPatientWounds(user.patient_id);
+        if (cancelled) return;
         setWounds(res.items);
         const paramWound = searchParams.get("woundId");
         setSelectedWoundId(
@@ -84,15 +89,21 @@ function AssessmentContent() {
             ? paramWound
             : res.items[0]?.id) || ""
         );
-      })
-      .catch((err) => {
-        setError(
-          err instanceof ApiError
-            ? err.message
-            : "Unable to load your registered wounds."
-        );
-      })
-      .finally(() => setLoadingWounds(false));
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : "Unable to load your registered wounds."
+          );
+        }
+      } finally {
+        if (!cancelled) setLoadingWounds(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [user, isDemoMode, searchParams]);
 
   const handleFileSelect = (selected: File | null) => {
